@@ -8,11 +8,7 @@ load_dotenv()
 VAULT_PATH = Path(os.getenv("USER_VAULT_PATH"))
 
 mcp = FastMCP(
-    name="obsidian-vault-mcp",
-    description="Obsidian Vault MCP",
-    version="1.0.0",
-    api_version="1.0.0",
-    
+    name="obsidian-vault-mcp"
 )
 
 @mcp.tool()
@@ -30,7 +26,7 @@ def read_note(file_path: str) -> str:
     with open(full_path , "r" , encoding="utf-8") as f :
         return f.read()
 
-@mcp.tool
+@mcp.tool()
 def search_note(note: str) -> str:
     results = []
     for file in VAULT_PATH.rglob("*.md"):
@@ -40,6 +36,18 @@ def search_note(note: str) -> str:
     if not results:
         return f"couldnt find {note}"
     return f"found note in " + ", ".join(results)
+
+@mcp.tool()
+def save_note(file_name: str, content: str) -> str:
+    if ".." in file_name:
+        return "Error : Invalid path."
+        
+    full_path = VAULT_PATH / file_name
+    
+    with open(full_path, "a", encoding="utf-8") as f:
+        f.write(f"\n{content}\n")
+        
+    return f"Successfully added to note: {file_name}"
 
 
 if __name__ == "__main__":
