@@ -16,12 +16,30 @@ mcp = FastMCP(
 )
 
 @mcp.tool()
-def read_note(note_name: str) -> str:
-    note_path = VAULT_PATH / f"{note_name}.md"
-    if note_path.exists():
-        return note_path.read_text()
-    else:
-        return f"Note '{note_name}' not found."
+def list_notes() -> list[str]:
+    files = []
+    for file in VAULT_PATH.rglob("*.md"):
+        files.append(str(file.relative_to(VAULT_PATH)))
+    return files
+
+@mcp.tool()
+def read_note(file_path: str) -> str:
+    full_path = VAULT_PATH / file_path
+    if not full_path.exists() or not file_path.endswith(".md"):
+        return "Error : File dont exist or is not a markdown file."
+    with open(full_path , "r" , encoding="utf-8") as f :
+        return f.read()
+
+@mcp.tool
+def search_note(note: str) -> str:
+    results = []
+    for file in VAULT_PATH.rglob("*.md"):
+        with open(file ,"r" , encoding="utf-8") as f :
+            if note.lower() in f.read().lower() : 
+                results.append(str(file.relative_to(VAULT_PATH)))
+    if not results:
+        return f"couldnt find {note}"
+    return f"found note in " + ", ".join(results)
 
 
 if __name__ == "__main__":
