@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
+import pypdf
 
 load_dotenv()
 
@@ -49,6 +50,20 @@ def save_note(file_name: str, content: str) -> str:
         
     return f"Successfully added to note: {file_name}"
 
+@mcp.tool()
+def read_pdf(file_path: str) -> str:
+    try:
+        reader = pypdf.PdfReader(file_path)
+        text = ""
+        for page in reader.pages:
+            text += page.extract_text() + "\n"
+            
+        if not text.strip():
+            return "Error : Couldnt extract text from pdf."
+            
+        return f"Document content ({len(reader.pages)} pages):\n\n{text[:50000]}"
+    except Exception as e:
+        return f"Error reading PDF: {str(e)}"
 
 if __name__ == "__main__":
     mcp.run()
