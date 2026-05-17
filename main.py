@@ -40,8 +40,9 @@ def search_note(note: str) -> str:
 
 @mcp.tool()
 def save_note(file_name: str, content: str) -> str:
-    if ".." in file_name:
-        return "Error : Invalid path."
+    target = (VAULT_PATH / file_name).resolve()
+    if not target.is_relative_to(VAULT_PATH.resolve()):
+        return "Error: Path outside vault."
         
     full_path = VAULT_PATH / file_name
     
@@ -53,7 +54,11 @@ def save_note(file_name: str, content: str) -> str:
 @mcp.tool()
 def read_pdf(file_path: str) -> str:
     try:
-        reader = pypdf.PdfReader(file_path)
+        full_path = VAULT_PATH / file_path
+        if not full_path.resolve().is_relative_to(VAULT_PATH.resolve()):
+            return "Error: Path outside vault."
+        
+        reader = pypdf.PdfReader(full_path)
         text = ""
         for page in reader.pages:
             text += page.extract_text() + "\n"
@@ -64,6 +69,15 @@ def read_pdf(file_path: str) -> str:
         return f"Document content ({len(reader.pages)} pages):\n\n{text[:50000]}"
     except Exception as e:
         return f"Error reading PDF: {str(e)}"
+
+@mcp.tool()
+def get_backlinks(note_path: str) -> list[str]:
+    results = []
+    for file in VAULT_PATH.rglob("*.md"):
+        with open(file, "r", encoding="utf-8") as f:
+            if note_path in f.read():
+                results.append(str(file.relative_to(VAULT_PATH)))
+    return results
 
 if __name__ == "__main__":
     mcp.run()
